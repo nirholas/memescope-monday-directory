@@ -2,7 +2,7 @@ import { db, initDb } from './index';
 import { coins } from './schema';
 import { count } from 'drizzle-orm';
 
-const SEED_COINS = [
+const SEED_COINS: (typeof coins.$inferInsert)[] = [
   {
     id: 'seed_gake01', name: 'GAKE', ticker: '$GAKE', chain: 'solana',
     contractAddress: 'GAKExxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx',
@@ -74,7 +74,7 @@ export async function seedDatabase() {
   if (result[0] && result[0].value > 0) return;
 
   for (const coin of SEED_COINS) {
-    await db.insert(coins).values(coin as any);
+    await db.insert(coins).values(coin);
   }
   console.log(`Seeded ${SEED_COINS.length} coins`);
 }

@@ -4,8 +4,25 @@ export interface NewsArticle {
   url: string;
   source: string;
   publishedAt: string;
-  sentiment?: 'positive' | 'negative' | 'neutral';
+  sentiment?: 'positive' | 'negative' | 'neutral' | null;
+  imageUrl?: string | null;
+}
+
+// Loose shape of one article from the configurable news API (field names vary by provider).
+interface RawNewsArticle {
+  title: string;
+  description?: string;
+  summary?: string;
+  url?: string;
+  link?: string;
+  source?: string | { name?: string };
+  publishedAt?: string;
+  pubDate?: string;
+  date?: string;
+  sentiment?: NewsArticle['sentiment'];
   imageUrl?: string;
+  image?: string;
+  urlToImage?: string;
 }
 
 // Configurable news API endpoint (compatible with free-crypto-news format)
@@ -21,11 +38,11 @@ export async function fetchCoinNews(query: string, limit = 10): Promise<NewsArti
       );
       if (res.ok) {
         const data = await res.json();
-        return (data.articles ?? data.data ?? []).slice(0, limit).map((a: any) => ({
+        return (data.articles ?? data.data ?? []).slice(0, limit).map((a: RawNewsArticle) => ({
           title: a.title,
           description: a.description || a.summary || '',
           url: a.url || a.link,
-          source: a.source?.name || a.source || 'Unknown',
+          source: (typeof a.source === 'string' ? a.source : a.source?.name) || 'Unknown',
           publishedAt: a.publishedAt || a.pubDate || a.date || new Date().toISOString(),
           sentiment: a.sentiment || null,
           imageUrl: a.imageUrl || a.image || a.urlToImage || null,
@@ -44,7 +61,6 @@ export async function fetchCoinNews(query: string, limit = 10): Promise<NewsArti
 async function getFallbackNews(query: string): Promise<NewsArticle[]> {
   // Return placeholder news items suggesting the user configure a news API
   // In production, this would be replaced with a real news source
-  const term = query.toLowerCase();
 
   // Generate contextual placeholder articles
   const articles: NewsArticle[] = [

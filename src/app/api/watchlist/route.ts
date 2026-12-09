@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
-import { addToWatchlist, removeFromWatchlist, getUserWatchlist, isInWatchlist } from '@/lib/data';
+import { addToWatchlist, removeFromWatchlist, getUserWatchlist } from '@/lib/data';
 
 export async function GET() {
   const user = await getCurrentUser();

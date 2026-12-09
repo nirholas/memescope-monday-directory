@@ -1,4 +1,5 @@
 import { Suspense } from 'react';
+import Link from 'next/link';
 import { getApprovedCoins } from '@/lib/data';
 import { CoinCard } from '@/components/CoinCard';
 import { SearchBar } from '@/components/SearchBar';
@@ -155,30 +156,30 @@ export default async function CoinsPage({ searchParams: searchParamsPromise }: P
 function TypeFilter({ currentType }: { currentType?: string }) {
   return (
     <div className="flex items-center gap-1 bg-navy-50 rounded-lg p-1">
-      <a
+      <Link
         href="/coins"
         className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
           !currentType ? 'bg-white shadow-sm text-navy-900' : 'text-navy-500 hover:text-navy-700'
         }`}
       >
         All
-      </a>
-      <a
+      </Link>
+      <Link
         href="/coins?type=existing"
         className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
           currentType === 'existing' ? 'bg-white shadow-sm text-navy-900' : 'text-navy-500 hover:text-navy-700'
         }`}
       >
         Live
-      </a>
-      <a
+      </Link>
+      <Link
         href="/coins?type=upcoming"
         className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
           currentType === 'upcoming' ? 'bg-white shadow-sm text-amber-700' : 'text-navy-500 hover:text-navy-700'
         }`}
       >
         Upcoming
-      </a>
+      </Link>
     </div>
   );
 }

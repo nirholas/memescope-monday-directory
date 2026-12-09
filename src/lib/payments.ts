@@ -76,14 +76,14 @@ export async function createNowPayment(
   };
 }
 
-export async function verifyNowPaymentIPN(body: any, ipnSecret: string): Promise<boolean> {
+export async function verifyNowPaymentIPN(body: Record<string, unknown>, ipnSecret: string): Promise<boolean> {
   // NOWPayments sends HMAC-SHA512 signature in x-nowpayments-sig header
   // The body is sorted by keys, then HMAC'd with the IPN secret
   const crypto = await import('crypto');
 
   const sorted = Object.keys(body)
     .sort()
-    .reduce((acc: any, key: string) => {
+    .reduce((acc: Record<string, unknown>, key: string) => {
       acc[key] = body[key];
       return acc;
     }, {});

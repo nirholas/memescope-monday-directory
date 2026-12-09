@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useRef } from 'react';
+import Link from 'next/link';
 import { CHAINS, CATEGORIES, PAID_FEATURES } from '@/lib/types';
 import type { Chain, CoinType } from '@/lib/types';
 import { cn } from '@/lib/utils';
@@ -113,12 +114,12 @@ export function SubmitForm() {
           <button onClick={() => { setSuccess(null); setSelectedPaid(null); }} className="btn-outline">
             Submit Another
           </button>
-          <a href={`/coins/${success.slug}`} className="btn-primary">
+          <Link href={`/coins/${success.slug}`} className="btn-primary">
             View Listing
-          </a>
-          <a href="/coins" className="btn-outline">
+          </Link>
+          <Link href="/coins" className="btn-outline">
             Browse Coins
-          </a>
+          </Link>
         </div>
       </div>
     );

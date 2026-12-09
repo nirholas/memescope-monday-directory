@@ -13,7 +13,6 @@ import { NewsFeed } from '@/components/NewsFeed';
 import { SafetyScoreCard } from '@/components/SafetyScore';
 import { SocialBuzzCard } from '@/components/SocialBuzz';
 import { MarketDataCard } from '@/components/MarketData';
-import { formatDate } from '@/lib/utils';
 
 export const dynamic = 'force-dynamic';
 
