@@ -1,6 +1,27 @@
 {
   "license": "SEE LICENSE IN LICENSE",
   "name": "memescope-monday",
+  "description": "Next.js community directory of memecoins on Solana, Base and BNB Chain for the weekly Memescope Monday, backed by libSQL.",
+  "keywords": [
+    "memecoin",
+    "solana",
+    "base",
+    "bnb-chain",
+    "directory",
+    "nextjs",
+    "libsql",
+    "drizzle-orm",
+    "dexscreener",
+    "community"
+  ],
+  "homepage": "https://github.com/nirholas/memescope-monday-directory#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nirholas/memescope-monday-directory.git"
+  },
+  "bugs": {
+    "url": "https://github.com/nirholas/memescope-monday-directory/issues"
+  },
   "version": "0.1.0",
   "private": true,
   "scripts": {

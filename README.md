@@ -1,279 +1,173 @@
-# Memescope Monday
+# Memescope Monday Directory
 
-**The community directory for Memescope Monday.**
+Memescope Monday Directory is a Next.js web app, backed by libSQL, where a community submits, upvotes and researches memecoins on Solana, Base and BNB Chain ahead of the weekly Memescope Monday (every Monday at 10:00 UTC).
 
-Submit, discover, and upvote memecoins across Solana, Base, and BNB Chain. Every Monday at 10 AM UTC, the community rides together.
+**Hosted site:** the address this project was published at, `memescope.monday.directory`, returned no DNS answer when checked on 2026-12-10, so there is no working public instance to link to. Run it locally with the steps below or host your own copy.
 
-**Live at:** [memescope.monday.directory](https://memescope.monday.directory)
+## What it does
 
----
+- Lists coins on Solana, Base and BNB Chain, either already launched or upcoming with a launch date and countdown.
+- Search, chain filter, type filter (existing or upcoming) and sort (recommended, most upvoted, trending, newest, oldest, name).
+- Accounts with email and password; one upvote per user per coin; a personal watchlist.
+- A chat room on every coin page (messages up to 280 characters, refreshed every 4 seconds).
+- Live market data from the DexScreener API: price, market cap, liquidity, 24 hour volume, 24 hour transaction counts and price change over 5 minutes, 1 hour, 6 hours and 24 hours, plus an embedded DexScreener chart.
+- A Safety Score (grade A to F) and a Social Buzz score (Dead, Low, Moderate, Hot, Viral), both computed in [src/lib/scoring.ts](src/lib/scoring.ts).
+- A submit form that can fill itself from a contract address or a pump.fun URL.
+- Optional paid listing features: Expedited Review ($19), Trending Placement ($49), Bundle ($59), paid through NOWPayments (crypto) or Stripe (card).
+- Optional news and sentiment per coin from a news API you configure.
 
-## Features
+## What it does not do
 
-### Directory & Discovery
-- Browse memecoins with search, chain filters (Solana/Base/BNB), and sort (votes, trending, newest)
-- Existing coins and upcoming launches with launch countdown timers
-- Featured and trending sections on the homepage
-- Live countdown to the next Memescope Monday (10 AM UTC)
+- It does not connect a wallet, sign transactions or trade. It only reads public market data.
+- It has no moderation screen. New submissions are stored with status `pending`; approving one means updating its `status` in the database, which also happens when an Expedited Review payment completes.
+- Scores are heuristics built from DexScreener data and listing metadata. They are not financial advice and not a security audit.
 
-### Community
-- **Upvoting** — one vote per user per coin, most upvoted rise to the top
-- **Per-coin trollbox chat** — real-time(ish) chat on every coin detail page
-- **Watchlists** — save coins to your personal watchlist
-- **User accounts** — email + password auth with session cookies
+## Quick start
 
-### Market Data & Analysis
-- **DexScreener chart embeds** — live charts on every existing coin
-- **Live market data** — price, market cap, liquidity, volume, buy/sell ratio via DexScreener API
-- **Safety Score** (A-F) — algorithmic risk assessment based on liquidity, trading activity, buy/sell ratio, social presence, pair age, community votes
-- **Social Buzz Score** — hype level indicator (Dead → Low → Moderate → Hot → Viral)
-- **News feed** — per-coin news with sentiment analysis (configurable via free-crypto-news API)
-
-### Submit & Monetize
-- Submit existing coins or upcoming launches
-- **Auto-fill from contract address** — paste a contract address or PumpFun URL to auto-populate coin details
-- **Paid features:**
-  - Expedited Review ($19) — approved within 1 hour
-  - Trending Placement ($49) — 24h in the trending section
-  - Bundle ($59) — both features
-
-### Tech Stack
-- **Framework:** Next.js 14 (App Router)
-- **Database:** SQLite via Turso (libsql) + Drizzle ORM
-- **Styling:** Tailwind CSS
-- **Auth:** Cookie-based sessions, bcrypt password hashing
-- **APIs:** DexScreener (market data), configurable crypto news API
-- **Deployment:** Vercel
-
----
-
-## Quick Start
-
-### Prerequisites
-- Node.js 18+
-- npm
-
-### Local Development
+Requires Node.js 18.18 or newer (the minimum for Next.js 15) and npm.
 
 ```bash
-# Clone the repo
 git clone https://github.com/nirholas/memescope-monday-directory.git
 cd memescope-monday-directory
-
-# Install dependencies
 npm install
-
-# Run dev server (uses local SQLite file)
 npm run dev
 ```
 
-The app runs at `http://localhost:3000` with a local SQLite database that auto-seeds with sample data.
+The app runs at `http://localhost:3000`. With no environment variables it keeps a SQLite file at `data/memescope.db`, creates the tables on first use and, when the `coins` table is empty, inserts 7 placeholder coins from [src/lib/db/seed.ts](src/lib/db/seed.ts). Their contract addresses are not real. This seeding runs against any empty database, including a Turso one, so delete those rows before you go live.
 
-### Environment Variables
-
-Copy `.env.example` to `.env.local`:
+Try the API once the server is up:
 
 ```bash
-cp .env.example .env.local
+# approved coins on Solana
+curl "http://localhost:3000/api/coins?chain=solana"
+
+# DexScreener market data for a contract address (or a pump.fun URL)
+curl "http://localhost:3000/api/token-data?address=<contract-address>"
+
+# submit a coin (it is stored as pending)
+curl -X POST http://localhost:3000/api/submit \
+  -H "content-type: application/json" \
+  -d '{"name":"Example","ticker":"$EXMPL","chain":"solana","contractAddress":"<contract-address>","description":"A short description.","category":"Meme","submitterEmail":"you@example.com"}'
 ```
 
-| Variable | Required | Description |
-|----------|----------|-------------|
-| `TURSO_DATABASE_URL` | Production | Turso database URL (e.g., `libsql://your-db.turso.io`) |
-| `TURSO_AUTH_TOKEN` | Production | Turso auth token |
-| `NOWPAYMENTS_API_KEY` | No | [NOWPayments](https://nowpayments.io) API key — crypto payments (200+ coins, no KYC) |
-| `NOWPAYMENTS_IPN_SECRET` | No | NOWPayments IPN secret — verifies payment callbacks |
-| `STRIPE_SECRET_KEY` | No | [Stripe](https://stripe.com) secret key — card payments |
-| `STRIPE_WEBHOOK_SECRET` | No | Stripe webhook signing secret — verifies payment callbacks |
-| `NEXT_PUBLIC_BASE_URL` | No | Site URL (default: `https://memescope.monday.directory`) |
-| `CRYPTO_NEWS_API_URL` | No | [free-crypto-news](https://github.com/nirholas/free-crypto-news) instance URL |
-| `ADMIN_SECRET` | No | Admin password for managing submissions |
+`chain` is one of `solana`, `base`, `bnb`. `category` is one of Meme, Dog, Cat, AI, Gaming, DeFi, Culture, Celebrity, Political, Other. `description` is at most 500 characters.
 
-**Payment providers:** Configure one or both. If both are set, users can choose between crypto and card. If neither is set, paid features run in demo mode (applied free).
+## Configuration
 
----
+Copy `.env.example` to `.env.local`. Every variable is optional for local development.
 
-## Deploy to Vercel
+| Variable | Used for |
+|----------|----------|
+| `TURSO_DATABASE_URL` | libSQL database URL, for example `libsql://your-db.turso.io`. Defaults to the local file `file:data/memescope.db`. |
+| `TURSO_AUTH_TOKEN` | Auth token for the Turso database. |
+| `NEXT_PUBLIC_BASE_URL` | Public address of your deployment. Used for canonical links, Open Graph tags, `sitemap.xml`, `robots.txt`, `llms.txt` and payment return URLs. Defaults to `https://memescope.monday.directory`. |
+| `NOWPAYMENTS_API_KEY`, `NOWPAYMENTS_IPN_SECRET` | Crypto payments through [NOWPayments](https://nowpayments.io), and verification of its callbacks. |
+| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Card payments through [Stripe](https://stripe.com), and verification of its webhook. |
+| `CRYPTO_NEWS_API_URL` | Base URL of a news API that answers `GET /api/news?q=&limit=`, such as a [free-crypto-news](https://github.com/nirholas/free-crypto-news) instance. |
 
-### 1. Create a Turso Database
+If both payment providers are configured, NOWPayments is used unless the request names Stripe. If neither is configured, checkout runs in demo mode and applies the paid feature without payment, so configure a provider before going public.
+
+## Deploy
+
+It is a standard Next.js server app. Build it and run it on any Node.js host, with `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` and `NEXT_PUBLIC_BASE_URL` set (the local SQLite file does not persist on hosts with an ephemeral disk):
 
 ```bash
-# Install Turso CLI
-curl -sSfL https://get.tur.so/install.sh | bash
-
-# Sign up / login
-turso auth signup
-
-# Create database
-turso db create memescope-monday
-
-# Get the URL
-turso db show memescope-monday --url
-
-# Create auth token
-turso db tokens create memescope-monday
+npm run build
+npm run start
 ```
 
-### 2. Deploy
-
-```bash
-# Install Vercel CLI
-npm i -g vercel
-
-# Deploy
-vercel
-
-# Set environment variables
-vercel env add TURSO_DATABASE_URL
-vercel env add TURSO_AUTH_TOKEN
-
-# Deploy to production
-vercel --prod
-```
-
-Or connect the GitHub repo to Vercel and add the env vars in the Vercel dashboard.
-
-### One-Click Deploy
-
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fnirholas%2Fmemescope-monday-directory&env=TURSO_DATABASE_URL,TURSO_AUTH_TOKEN&envDescription=Turso%20database%20credentials&project-name=memescope-monday&repository-name=memescope-monday-directory)
-
----
-
-## Project Structure
-
-```
-src/
-├── app/
-│   ├── page.tsx                    # Homepage (countdown, featured, trending, upcoming)
-│   ├── coins/
-│   │   ├── page.tsx                # Browse directory (search, filter, sort)
-│   │   └── [slug]/page.tsx         # Coin detail (chart, market data, scores, chat)
-│   ├── submit/page.tsx             # Submit form (auto-fill, paid features)
-│   ├── login/page.tsx              # Sign in
-│   ├── register/page.tsx           # Create account
-│   ├── profile/page.tsx            # User profile
-│   ├── watchlist/page.tsx          # Saved coins
-│   └── api/
-│       ├── auth/                   # Register, login, logout, me
-│       ├── coins/                  # List, upvote, chat
-│       ├── watchlist/              # Add, remove, check
-│       ├── submit/                 # Submit new coin
-│       ├── checkout/               # Paid features
-│       ├── news/                   # News proxy
-│       └── token-data/             # DexScreener proxy
-├── components/
-│   ├── Header.tsx                  # Nav with auth state
-│   ├── Footer.tsx                  # Footer
-│   ├── CoinCard.tsx                # Coin listing card with upvotes
-│   ├── UpvoteButton.tsx            # Auth-gated voting
-│   ├── WatchlistButton.tsx         # Save to watchlist
-│   ├── ChartEmbed.tsx              # DexScreener iframe
-│   ├── MarketData.tsx              # Live price/volume/liquidity
-│   ├── SafetyScore.tsx             # A-F safety grade
-│   ├── SocialBuzz.tsx              # Hype level indicator
-│   ├── NewsFeed.tsx                # Per-coin news
-│   ├── CoinChat.tsx                # Trollbox
-│   ├── CountdownTimer.tsx          # Monday 10 AM UTC countdown
-│   ├── LaunchCountdown.tsx         # Upcoming launch timer
-│   ├── AutoFillAddress.tsx         # Contract address auto-fill
-│   ├── PaidFeatures.tsx            # Expedited/trending purchase
-│   ├── SubmitForm.tsx              # Full submit form
-│   ├── SearchBar.tsx               # Search input
-│   ├── ChainFilter.tsx             # Chain filter pills
-│   ├── SortSelect.tsx              # Sort dropdown
-│   ├── ChainBadge.tsx              # Chain label badge
-│   └── AuthProvider.tsx            # Auth context
-└── lib/
-    ├── db/
-    │   ├── schema.ts               # Drizzle schema (6 tables)
-    │   ├── index.ts                # DB connection (Turso/local)
-    │   └── seed.ts                 # Seed data
-    ├── data.ts                     # All database queries
-    ├── auth.ts                     # Auth (register, login, sessions)
-    ├── types.ts                    # TypeScript types + constants
-    ├── utils.ts                    # Utilities
-    ├── dexscreener.ts              # DexScreener API client
-    ├── news.ts                     # News feed service
-    └── scoring.ts                  # Safety score + social buzz algorithms
-```
-
-## Database Schema
-
-| Table | Purpose |
-|-------|---------|
-| `users` | Email, username, bcrypt password hash |
-| `sessions` | Token-based auth, 30-day expiry |
-| `coins` | All listings with full metadata |
-| `votes` | One vote per user per coin |
-| `watchlist` | Per-user saved coins |
-| `chat_messages` | Per-coin trollbox messages |
-
-12 indexes for search and filter performance.
-
----
-
-## API Routes
-
-| Method | Route | Auth | Description |
-|--------|-------|------|-------------|
-| POST | `/api/auth/register` | No | Create account |
-| POST | `/api/auth/login` | No | Sign in |
-| POST | `/api/auth/logout` | Yes | Sign out |
-| GET | `/api/auth/me` | Yes | Get current user |
-| GET | `/api/coins` | No | List coins (filter by chain, search) |
-| POST | `/api/coins/[slug]/upvote` | Yes | Upvote a coin |
-| GET | `/api/coins/[slug]/chat` | No | Get chat messages |
-| POST | `/api/coins/[slug]/chat` | No* | Send chat message (*username used if logged in) |
-| POST | `/api/submit` | No | Submit a new coin |
-| GET | `/api/checkout` | No | List available payment providers |
-| POST | `/api/checkout` | No | Create checkout (NOWPayments / Stripe / demo) |
-| POST | `/api/webhooks/nowpayments` | No | NOWPayments IPN callback |
-| POST | `/api/webhooks/stripe` | No | Stripe webhook callback |
-| GET | `/api/watchlist` | Yes | Get user's watchlist |
-| POST | `/api/watchlist` | Yes | Add/remove from watchlist |
-| GET | `/api/watchlist/check` | Yes | Check if coin is in watchlist |
-| GET | `/api/news?q=` | No | Fetch coin news |
-| GET | `/api/token-data?address=` | No | Fetch market data from DexScreener |
-
----
-
-## Integrations
-
-### DexScreener
-Live market data and chart embeds. No API key needed. Auto-maps chains:
-- Solana → `solana`
-- Base → `base`
-- BNB Chain → `bsc`
-
-### free-crypto-news
-Optional news feed integration. Deploy your own instance from [github.com/nirholas/free-crypto-news](https://github.com/nirholas/free-crypto-news) and set `CRYPTO_NEWS_API_URL`.
-
-### Payments
-- **NOWPayments** — set `NOWPAYMENTS_API_KEY` + `NOWPAYMENTS_IPN_SECRET` for crypto payments (SOL, BTC, ETH, USDC, 200+ coins). No KYC. Webhook: `/api/webhooks/nowpayments`
-- **Stripe** — set `STRIPE_SECRET_KEY` + `STRIPE_WEBHOOK_SECRET` for card payments. Webhook: `/api/webhooks/stripe`
-- **Both** — if both are configured, users choose between crypto and card at checkout
-- **Neither** — paid features run in demo mode (applied immediately without payment)
-
----
+Create a Turso database with the [Turso CLI](https://docs.turso.tech/cli): `turso db create memescope-monday`, then `turso db show memescope-monday --url` and `turso db tokens create memescope-monday`. The repository also has a `vercel.json` (region and function timeout for hosts that read it); the app does not need it.
 
 ## Scripts
 
 ```bash
-npm run dev       # Start dev server
-npm run build     # Production build
-npm run start     # Start production server
-npm run lint      # Lint with Next.js ESLint
+npm run dev       # development server
+npm run build     # production build
+npm run start     # production server
+npm run lint      # ESLint 9 flat config (eslint.config.mjs)
+npx tsc --noEmit  # type check
 ```
 
----
+There is no automated test suite.
+
+## Stack
+
+Next.js 15 (App Router) and React 19, TypeScript in strict mode, Tailwind CSS 3, [Drizzle ORM](https://orm.drizzle.team) over [libSQL](https://github.com/tursodatabase/libsql) (`@libsql/client`), `bcryptjs` for password hashes, cookie sessions (30 days, `httpOnly`).
+
+## Project structure
+
+```
+src/app/            pages and route handlers (home, coins, coins/[slug], submit, login, register,
+                    profile, watchlist, api/*), plus robots.ts, sitemap.ts and the llms.txt route
+src/components/     coin cards, upvote and watchlist buttons, chart embed, market data, scores,
+                    chat, news feed, countdowns, submit form, paid features
+src/lib/db/         Drizzle schema (6 tables), connection and table creation, seed data
+src/lib/            data queries, auth, DexScreener client, news client, scoring, payments, site constants
+public/             og-image.jpg, the Open Graph image
+```
+
+Tables: `users`, `sessions`, `coins`, `votes`, `watchlist`, `chat_messages`, created with `CREATE TABLE IF NOT EXISTS` plus 12 indexes (two of them unique) on first use.
+
+## API routes
+
+| Method | Route | Auth | Description |
+|--------|-------|------|-------------|
+| POST | `/api/auth/register` | No | Create an account and start a session |
+| POST | `/api/auth/login` | No | Sign in |
+| POST | `/api/auth/logout` | Session | Sign out |
+| GET | `/api/auth/me` | Session | Current user |
+| GET | `/api/coins` | No | Approved coins. Query: `chain`, `featured=true`, `trending=true`, `q` |
+| POST | `/api/coins/[slug]/upvote` | Session | Upvote a coin (once per user) |
+| GET | `/api/coins/[slug]/chat` | No | Chat messages, optional `after` timestamp |
+| POST | `/api/coins/[slug]/chat` | No | Post a message (uses your username when signed in, otherwise `author` or `Anon`) |
+| POST | `/api/submit` | No | Submit a coin for review |
+| GET | `/api/checkout` | No | Which payment providers are configured |
+| POST | `/api/checkout` | No | Start a paid feature checkout (`coinSlug`, `feature`, optional `provider`, `payCurrency`) |
+| POST | `/api/webhooks/nowpayments` | Signature | NOWPayments callback (rejected without a valid `x-nowpayments-sig`) |
+| POST | `/api/webhooks/stripe` | Signature | Stripe webhook (`checkout.session.completed`) |
+| GET | `/api/watchlist` | Session | The signed-in user's watchlist |
+| POST | `/api/watchlist` | Session | Add, or remove with `action: "remove"` |
+| GET | `/api/watchlist/check` | Session | Whether a coin is on the watchlist |
+| GET | `/api/news?q=` | No | News and sentiment for a query (empty list when no news API is configured) |
+| GET | `/api/token-data?address=` | No | DexScreener market data for an address or pump.fun URL |
+
+## FAQ
+
+### What is Memescope Monday?
+
+According to the site's own FAQ, it is a community event every Monday at 10:00 UTC where traders use the Memescope feature in the Phantom wallet to discover early memecoins together. This project is the directory around it: a place to list the coins people find, upvote them and look at their market data.
+
+### Which chains are supported?
+
+Solana, Base and BNB Chain. They map to the DexScreener chain ids `solana`, `base` and `bsc`. Other chains are rejected by the submit route.
+
+### How do I add a coin?
+
+Use the submit page or `POST /api/submit` with a name, ticker, chain, contract address, description, category and contact email. You can submit an already launched coin or an upcoming one with a launch date. A submission starts as `pending` and is not listed until its status is changed to `approved` or `featured`.
+
+### How is the Safety Score calculated?
+
+Six weighted factors: Liquidity 25%, Trading Activity 20%, Social Presence 20%, Buy/Sell Ratio 15%, Pair Age 10% and Community Votes 10%. The weighted total maps to a grade: A at 80 or more, B at 65, C at 45, D at 25, F below that. Coins with no DexScreener data score low on the on-chain factors. It is a heuristic, not an audit.
+
+### Do I need a database server?
+
+No. Without `TURSO_DATABASE_URL` it uses a local SQLite file at `data/memescope.db` through libSQL. For a hosted deployment point `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` at a Turso database.
+
+### How do the paid features work?
+
+Expedited Review costs $19 (sets the coin to approved), Trending Placement costs $49 (marks it trending) and the Bundle costs $59 (both). Payment goes through NOWPayments or Stripe when configured, and the provider's callback applies the feature. The checkout page text promises review within 1 hour and 24 hours of trending, but the code applies the feature when the payment callback arrives and does not expire it.
+
+### Why is the news panel empty?
+
+News comes from the API at `CRYPTO_NEWS_API_URL`. If it is unset or does not answer, the panel shows an empty state instead of articles.
+
+### Can I reuse this code?
+
+Not without permission. The [LICENSE](LICENSE) is proprietary, all rights reserved. Contact the repository owner through GitHub for terms.
 
 ## License
 
 All rights reserved. See [LICENSE](LICENSE).
-
-## Star History
-
-[![Star History Chart](https://api.star-history.com/svg?repos=nirholas/memescope-monday-directory&type=Date)](https://www.star-history.com/#nirholas/memescope-monday-directory&Date)
 
 <!-- nirholas:watermark -->
 
