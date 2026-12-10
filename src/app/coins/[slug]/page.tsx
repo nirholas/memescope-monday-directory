@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { getCoinBySlug, getApprovedCoins } from '@/lib/data';
@@ -13,11 +14,44 @@ import { NewsFeed } from '@/components/NewsFeed';
 import { SafetyScoreCard } from '@/components/SafetyScore';
 import { SocialBuzzCard } from '@/components/SocialBuzz';
 import { MarketDataCard } from '@/components/MarketData';
+import { getChainInfo } from '@/lib/types';
+import { OG_IMAGE, SITE_NAME, SITE_URL, jsonLd } from '@/lib/site';
 
 export const dynamic = 'force-dynamic';
 
 interface PageProps {
   params: Promise<{ slug: string }>;
+}
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const coin = await getCoinBySlug(slug);
+  if (!coin) return { title: 'Coin not found', robots: { index: false } };
+
+  const chain = getChainInfo(coin.chain).name;
+  const title = `${coin.name} (${coin.ticker}) on ${chain}`;
+  const description = `${coin.name} (${coin.ticker}) is a ${coin.category.toLowerCase()} memecoin on ${chain} listed on Memescope Monday. ${coin.description}`.slice(0, 300);
+  const pending = coin.status !== 'approved' && coin.status !== 'featured';
+
+  return {
+    title,
+    description,
+    alternates: { canonical: `/coins/${coin.slug}` },
+    robots: pending ? { index: false, follow: false } : undefined,
+    openGraph: {
+      title: `${title} | ${SITE_NAME}`,
+      description,
+      url: `/coins/${coin.slug}`,
+      type: 'website',
+      images: [coin.imageUrl ? { url: coin.imageUrl, alt: `${coin.name} logo` } : OG_IMAGE],
+    },
+    twitter: {
+      card: coin.imageUrl ? 'summary' : 'summary_large_image',
+      title: `${title} | ${SITE_NAME}`,
+      description,
+      images: [coin.imageUrl ?? OG_IMAGE.url],
+    },
+  };
 }
 
 export default async function CoinDetailPage({ params }: PageProps) {
@@ -50,8 +84,19 @@ export default async function CoinDetailPage({ params }: PageProps) {
     { label: 'DexScreener', url: coin.dexScreenerUrl ?? dexData?.url, icon: '📊' },
   ].filter((l) => l.url);
 
+  const breadcrumbJsonLd = jsonLd({
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+      { '@type': 'ListItem', position: 2, name: 'Coins', item: `${SITE_URL}/coins` },
+      { '@type': 'ListItem', position: 3, name: coin.name, item: `${SITE_URL}/coins/${coin.slug}` },
+    ],
+  });
+
   return (
     <div>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: breadcrumbJsonLd }} />
       {/* Breadcrumbs */}
       <div className="bg-navy-50 border-b border-navy-100">
         <div className="container-main py-3">

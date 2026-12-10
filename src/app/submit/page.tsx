@@ -1,7 +1,9 @@
 import { SubmitForm } from '@/components/SubmitForm';
 
-export const metadata = {
-  title: 'Submit a Coin | Memescope Monday',
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: 'Submit a Coin',
   description: 'Submit your memecoin pick for Memescope Monday. Solana, Base, and BNB Chain accepted.',
 };
 

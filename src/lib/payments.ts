@@ -1,4 +1,5 @@
 import { PAID_FEATURES } from './types';
+import { SITE_URL } from './site';
 
 export type PaymentProvider = 'nowpayments' | 'stripe' | 'demo';
 
@@ -41,7 +42,7 @@ export async function createNowPayment(
   const feat = PAID_FEATURES[featureKey as keyof typeof PAID_FEATURES];
   if (!feat) throw new Error('Invalid feature');
 
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL ?? 'https://memescope.monday.directory';
+  const baseUrl = SITE_URL;
 
   // Create invoice via NOWPayments API
   const res = await fetch(`${NOWPAYMENTS_API}/invoice`, {
@@ -107,7 +108,7 @@ export async function createStripeCheckout(
   const feat = PAID_FEATURES[featureKey as keyof typeof PAID_FEATURES];
   if (!feat) throw new Error('Invalid feature');
 
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL ?? 'https://memescope.monday.directory';
+  const baseUrl = SITE_URL;
 
   // Create Stripe Checkout Session via API (no SDK needed)
   const res = await fetch('https://api.stripe.com/v1/checkout/sessions', {

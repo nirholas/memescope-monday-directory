@@ -1,4 +1,5 @@
 import { Suspense } from 'react';
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getApprovedCoins } from '@/lib/data';
 import { CoinCard } from '@/components/CoinCard';
@@ -8,6 +9,12 @@ import { SortSelect } from '@/components/SortSelect';
 import type { Chain, CoinType } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
+
+export const metadata: Metadata = {
+  title: 'Browse Memecoins on Solana, Base and BNB Chain',
+  description:
+    'Browse community-submitted memecoins on Solana, Base and BNB Chain. Search, filter by chain, and sort by upvotes, trending or newest.',
+};
 
 interface PageProps {
   searchParams: Promise<{ q?: string; chain?: string; sort?: string; category?: string; type?: string }>;

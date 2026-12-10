@@ -3,8 +3,14 @@ import { getCurrentUser } from '@/lib/auth';
 import { getUserVotedCoins, getUserWatchlist } from '@/lib/data';
 import { formatDate } from '@/lib/utils';
 import Link from 'next/link';
+import type { Metadata } from 'next';
 
 export const dynamic = 'force-dynamic';
+
+export const metadata: Metadata = {
+  title: 'Your Profile',
+  robots: { index: false, follow: false },
+};
 
 export default async function ProfilePage() {
   const user = await getCurrentUser();
