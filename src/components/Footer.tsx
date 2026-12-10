@@ -75,7 +75,7 @@ export function Footer() {
             <h3 className="font-semibold text-sm mb-4 text-navy-300 uppercase tracking-wider">Community</h3>
             <ul className="space-y-2.5">
               <li>
-                <span className="text-navy-400 text-sm">Every Monday @ 10 AM EST</span>
+                <span className="text-navy-400 text-sm">Every Monday @ 10 AM UTC</span>
               </li>
               <li>
                 <span className="text-navy-400 text-sm">Open Memescope on Phantom</span>

@@ -49,40 +49,13 @@ export async function fetchCoinNews(query: string, limit = 10): Promise<NewsArti
         }));
       }
     } catch {
-      // fall through to fallback
+      // the news API is optional: fall through to the empty list
     }
   }
 
-  // Fallback: Use CoinGecko's free search to get basic info
-  // This is a lightweight fallback when no news API is configured
-  return getFallbackNews(query);
-}
-
-async function getFallbackNews(query: string): Promise<NewsArticle[]> {
-  // Return placeholder news items suggesting the user configure a news API
-  // In production, this would be replaced with a real news source
-
-  // Generate contextual placeholder articles
-  const articles: NewsArticle[] = [
-    {
-      title: `${query} Trading Activity Picks Up on Memescope Monday`,
-      description: `Community traders are watching ${query} closely as Memescope Monday drives volume across memecoin markets.`,
-      url: '#',
-      source: 'Memescope Monday',
-      publishedAt: new Date().toISOString(),
-      sentiment: 'neutral',
-    },
-    {
-      title: `How to Evaluate ${query} Before Investing`,
-      description: `Always check liquidity, holder distribution, and contract verification before aping into any memecoin including ${query}.`,
-      url: '#',
-      source: 'Memescope Monday',
-      publishedAt: new Date(Date.now() - 3600000).toISOString(),
-      sentiment: 'neutral',
-    },
-  ];
-
-  return articles;
+  // No news API configured, or it did not answer: say so with an empty list.
+  // The news panel shows an empty state that explains how to configure one.
+  return [];
 }
 
 export function analyzeSentiment(articles: NewsArticle[]): {

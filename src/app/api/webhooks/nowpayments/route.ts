@@ -12,23 +12,26 @@ export async function POST(request: Request) {
     const body = await request.json();
     const receivedSig = request.headers.get('x-nowpayments-sig');
 
-    // Verify HMAC signature
-    if (receivedSig) {
-      const { verify_hash, ...dataToSign } = body;
-      const sorted = Object.keys(dataToSign)
-        .sort()
-        .reduce((acc: Record<string, unknown>, key: string) => {
-          acc[key] = dataToSign[key];
-          return acc;
-        }, {});
+    // Verify HMAC signature. A callback without one is rejected, otherwise anyone could
+    // post a "finished" payment and unlock paid features.
+    if (!receivedSig) {
+      return NextResponse.json({ error: 'Missing signature' }, { status: 401 });
+    }
 
-      const hmac = crypto.createHmac('sha512', ipnSecret);
-      hmac.update(JSON.stringify(sorted));
-      const expectedSig = hmac.digest('hex');
+    const sorted = Object.keys(body)
+      .filter((key) => key !== 'verify_hash')
+      .sort()
+      .reduce((acc: Record<string, unknown>, key: string) => {
+        acc[key] = body[key];
+        return acc;
+      }, {});
 
-      if (receivedSig !== expectedSig) {
-        return NextResponse.json({ error: 'Invalid signature' }, { status: 401 });
-      }
+    const hmac = crypto.createHmac('sha512', ipnSecret);
+    hmac.update(JSON.stringify(sorted));
+    const expectedSig = hmac.digest('hex');
+
+    if (receivedSig !== expectedSig) {
+      return NextResponse.json({ error: 'Invalid signature' }, { status: 401 });
     }
 
     // Check payment status

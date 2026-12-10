@@ -35,10 +35,12 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Invalid feature' }, { status: 400 });
     }
 
-    const available = getAvailableProviders();
-    const provider: PaymentProvider = requestedProvider && available.includes(requestedProvider)
+    // Demo mode only applies when no real provider is configured. A caller can
+    // never opt into it by naming it, or paid features would be free.
+    const configured = getAvailableProviders().filter((p) => p !== 'demo');
+    const provider: PaymentProvider = requestedProvider && configured.includes(requestedProvider)
       ? requestedProvider
-      : available[0];
+      : configured[0] ?? 'demo';
 
     // NOWPayments (crypto)
     if (provider === 'nowpayments') {
