@@ -1,0 +1,36 @@
+# memescope-monday-directory
+
+> A Next.js web app, backed by libSQL, where a community submits, upvotes and researches memecoins on Solana, Base and BNB Chain ahead of the weekly Memescope Monday (every Monday at 10:00 UTC).
+
+memescope-monday-directory lists launched and upcoming coins with live DexScreener market data, an A to F Safety Score, a Social Buzz score, per-coin chat, accounts, upvotes and a watchlist. It does not connect a wallet, sign transactions or trade. Scores are heuristics, not financial advice or a security audit. There is no working public instance: `memescope.monday.directory` returned no DNS answer when last checked, so run it locally (`npm install`, `npm run dev`) or host your own copy. All rights reserved.
+
+## Use it (on your own instance)
+
+- Approved coins: GET /api/coins (query: `chain`, `featured=true`, `trending=true`, `q`)
+- Market data: GET /api/token-data?address= (contract address or pump.fun URL)
+- Submit a coin (stored as pending): POST /api/submit
+- News and sentiment: GET /api/news?q= (empty unless `CRYPTO_NEWS_API_URL` is set)
+- Site index for LLMs: GET /llms.txt, served by `src/app/llms.txt/route.ts`
+- Full route table: README "API routes"
+
+## Docs
+
+- [README](https://github.com/nirholas/memescope-monday-directory/blob/HEAD/README.md): setup, configuration and reference
+- [What it does](https://github.com/nirholas/memescope-monday-directory/blob/HEAD/README.md#what-it-does)
+- [What it does not do](https://github.com/nirholas/memescope-monday-directory/blob/HEAD/README.md#what-it-does-not-do)
+- [Quick start](https://github.com/nirholas/memescope-monday-directory/blob/HEAD/README.md#quick-start)
+- [Configuration](https://github.com/nirholas/memescope-monday-directory/blob/HEAD/README.md#configuration)
+- [Deploy](https://github.com/nirholas/memescope-monday-directory/blob/HEAD/README.md#deploy)
+- [Scripts](https://github.com/nirholas/memescope-monday-directory/blob/HEAD/README.md#scripts)
+- [Stack](https://github.com/nirholas/memescope-monday-directory/blob/HEAD/README.md#stack)
+- [Project structure](https://github.com/nirholas/memescope-monday-directory/blob/HEAD/README.md#project-structure)
+- [API routes](https://github.com/nirholas/memescope-monday-directory/blob/HEAD/README.md#api-routes)
+- [FAQ](https://github.com/nirholas/memescope-monday-directory/blob/HEAD/README.md#faq)
+- [AGENTS.md](https://github.com/nirholas/memescope-monday-directory/blob/HEAD/AGENTS.md): guidance for coding agents
+
+## Project
+
+- [Source](https://github.com/nirholas/memescope-monday-directory)
+- [Issues](https://github.com/nirholas/memescope-monday-directory/issues)
+- [Discussions](https://github.com/nirholas/memescope-monday-directory/discussions)
+- [All repositories by nirholas](https://github.com/nirholas/nirholas#readme)
